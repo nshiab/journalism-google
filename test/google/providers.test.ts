@@ -58,7 +58,9 @@ const mocks = vi.hoisted(() => {
 
 vi.mock("google-auth-library", () => ({
   JWT: class {
+    readonly options: unknown;
     constructor(options: unknown) {
+      this.options = options;
       mocks.auth(options);
     }
   },
@@ -491,6 +493,8 @@ test("lists all provider pages and constructs storage URIs", async () => {
   expect(mocks.bucket.getFiles).toHaveBeenLastCalledWith({ prefix: undefined, autoPaginate: true });
 });
 
+const storageScopes = ["https://www.googleapis.com/auth/devstorage.full_control"];
+
 test.each(["inline", "file", "default"])(
   "passes %s credentials through every bucket operation",
   async (mode) => {
@@ -501,12 +505,17 @@ test.each(["inline", "file", "default"])(
     const credentials =
       mode === "inline" ? { email, privateKey } : mode === "file" ? path : undefined;
     const options = { project: "bucket-project", bucket: "bucket-name", credentials };
+    const authOptions = {
+      email,
+      key: privateKey,
+      scopes: storageScopes,
+    };
     const expected =
       mode === "default"
         ? { projectId: "bucket-project" }
         : {
             projectId: "bucket-project",
-            credentials: { client_email: email, private_key: privateKey },
+            authClient: { options: authOptions },
           };
 
     await toBucket(localFile, "a.json", options);
@@ -540,11 +549,15 @@ test("uses different credentials for concurrent bucket calls without replacing t
   expect(mocks.storage).toHaveBeenCalledTimes(2);
   expect(mocks.storage).toHaveBeenCalledWith({
     projectId: "first-project",
-    credentials: { client_email: "file-account@example.test", private_key: "file-key" },
+    authClient: {
+      options: { email: "file-account@example.test", key: "file-key", scopes: storageScopes },
+    },
   });
   expect(mocks.storage).toHaveBeenCalledWith({
     projectId: "second-project",
-    credentials: { client_email: "inline-account@example.test", private_key: "inline-key" },
+    authClient: {
+      options: { email: "inline-account@example.test", key: "inline-key", scopes: storageScopes },
+    },
   });
   expect(process.env.GOOGLE_APPLICATION_CREDENTIALS).toBe(defaultPath);
 });
