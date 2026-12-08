@@ -340,6 +340,7 @@ test("passes project, bucket, upload path and metadata to storage", async () => 
   expect(mocks.bucket.upload).toHaveBeenCalledWith(localFile, {
     destination: "reports/a.json",
     metadata,
+    preconditionOpts: { ifGenerationMatch: 0 },
   });
 });
 
@@ -350,17 +351,54 @@ test("protects existing remote files and implements overwrite and skip", async (
     "gs://fake-bucket/a.json",
   );
   expect(mocks.bucket.upload).not.toHaveBeenCalled();
-  await toBucket(localFile, "a.json", { overwrite: true });
-  expect(mocks.bucket.upload).toHaveBeenCalledOnce();
   mocks.file.exists.mockResolvedValue([false]);
   await expect(toBucket(join(directory, "missing"), "a.json", { skip: true })).rejects.toThrow(
     "Local file",
   );
   await toBucket(localFile, "a.json", { skip: true });
-  expect(mocks.bucket.upload).toHaveBeenCalledTimes(2);
+  expect(mocks.bucket.upload).toHaveBeenCalledExactlyOnceWith(localFile, {
+    destination: "a.json",
+    metadata: undefined,
+    preconditionOpts: { ifGenerationMatch: 0 },
+  });
   await expect(toBucket(localFile, "a.json", { skip: true, overwrite: true })).rejects.toThrow(
     "Cannot use both",
   );
+});
+
+test("overwrites without checking existence or setting a precondition", async () => {
+  await expect(toBucket(localFile, "a.json", { overwrite: true })).resolves.toBe(
+    "gs://fake-bucket/a.json",
+  );
+  expect(mocks.file.exists).not.toHaveBeenCalled();
+  expect(mocks.bucket.upload).toHaveBeenCalledExactlyOnceWith(localFile, {
+    destination: "a.json",
+    metadata: undefined,
+  });
+});
+
+test.each([{ status: 412 }, { code: 412 }])(
+  "honors the caller's conflict policy when storage rejects a create-only upload (%j)",
+  async (details) => {
+    const conflict = Object.assign(new Error("Precondition failed"), details);
+    mocks.bucket.upload.mockRejectedValueOnce(conflict);
+    await expect(toBucket(localFile, "a.json")).rejects.toThrow("already exists");
+
+    mocks.bucket.upload.mockRejectedValueOnce(conflict);
+    await expect(toBucket(localFile, "a.json", { skip: true })).resolves.toBe(
+      "gs://fake-bucket/a.json",
+    );
+  },
+);
+
+test("propagates other upload errors in skip mode and errors in overwrite mode", async () => {
+  const forbidden = Object.assign(new Error("Forbidden"), { status: 403 });
+  mocks.bucket.upload.mockRejectedValueOnce(forbidden);
+  await expect(toBucket(localFile, "a.json", { skip: true })).rejects.toBe(forbidden);
+
+  const preconditionFailed = Object.assign(new Error("Precondition failed"), { status: 412 });
+  mocks.bucket.upload.mockRejectedValueOnce(preconditionFailed);
+  await expect(toBucket(localFile, "a.json", { overwrite: true })).rejects.toBe(preconditionFailed);
 });
 
 test("protects local files during downloads and passes destination through", async () => {
