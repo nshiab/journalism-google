@@ -895,12 +895,11 @@ await pushToSheet(data, sheetUrl, {
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: [toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/toBucket.ts#L80)
+Defined in: [toBucket.ts:79](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/toBucket.ts#L79)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 
 By default, if a file with the same destination path already exists in the bucket, an error will be thrown to prevent accidental overwrites. You can modify this behavior using the `skip` or `overwrite` options.
-Unless `overwrite` is enabled, Cloud Storage checks that the destination is still available when it writes the object. If another upload creates the object first, the default mode throws and `skip` returns the existing object's URI.
 
 Authentication and bucket identification can be configured either through environment variables (`BUCKET_PROJECT` for the Google Cloud Project ID and `BUCKET_NAME` for the bucket name) or by passing them directly as options to the function. Options provided directly will take precedence over environment variables.
 
