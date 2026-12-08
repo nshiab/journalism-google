@@ -2,6 +2,15 @@ import { Storage } from "@google-cloud/storage";
 import process from "node:process";
 import { existsSync } from "node:fs";
 
+function isPreconditionFailure(error: unknown): boolean {
+  // Resumable uploads can report the HTTP status as `status` or `code`.
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (("status" in error && error.status === 412) || ("code" in error && error.code === 412))
+  );
+}
+
 /**
  * Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
  *
@@ -93,39 +102,32 @@ export default async function toBucket(
     );
   }
 
-  const s = new Storage({
-    projectId: projectId,
-  });
-
-  const b = s.bucket(bucketName);
-  const fileRef = b.file(destination);
-  const [exists] = await fileRef.exists();
+  const bucket = new Storage({ projectId }).bucket(bucketName);
+  const uri = `gs://${bucketName}/${destination}`;
 
   if (options.skip) {
-    const localFileExists = existsSync(file);
-    if (!localFileExists && exists) {
-      // Local file doesn't exist but remote file does, return URI
-      return `gs://${bucketName}/${destination}`;
-    }
-    if (!localFileExists && !exists) {
-      // Neither local nor remote file exists, throw error
+    const [exists] = await bucket.file(destination).exists();
+    if (exists) return uri;
+    if (!existsSync(file)) {
       throw new Error(`Local file '${file}' does not exist. Cannot upload to bucket.`);
     }
-    if (exists) {
-      // Local file exists and remote file exists, skip upload
-      return `gs://${bucketName}/${destination}`;
-    }
-    // Local file exists but remote file doesn't, proceed with upload
-  } else if (exists && !options.overwrite) {
-    throw new Error(
-      `File '${destination}' already exists in bucket '${bucketName}'. Set overwrite: true to replace it or skip: true to skip upload.`,
-    );
   }
 
-  await b.upload(file, {
-    destination,
-    metadata: options.metadata,
-  });
+  try {
+    await bucket.upload(file, {
+      destination,
+      metadata: options.metadata,
+      ...(!options.overwrite && { preconditionOpts: { ifGenerationMatch: 0 } }),
+    });
+  } catch (error) {
+    if (options.overwrite || !isPreconditionFailure(error)) throw error;
+    if (!options.skip) {
+      throw new Error(
+        `File '${destination}' already exists in bucket '${bucketName}'. Set overwrite: true to replace it or skip: true to skip upload.`,
+        { cause: error },
+      );
+    }
+  }
 
-  return `gs://${bucketName}/${destination}`;
+  return uri;
 }
