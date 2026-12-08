@@ -7,7 +7,12 @@ const mocks = vi.hoisted(() => {
   const cells: Record<string, { value: string | number | null }> = {};
   const sheet = {
     rowCount: 1000,
+    columnCount: 26,
     lastColumnLetter: "Z",
+    resize: vi.fn(async ({ rowCount, columnCount }: { rowCount: number; columnCount: number }) => {
+      sheet.rowCount = rowCount;
+      sheet.columnCount = columnCount;
+    }),
     clear: vi.fn(async () => {}),
     loadCells: vi.fn(async (_range: string) => {}),
     getCellByA1: vi.fn((address: string) => (cells[address] ??= { value: null })),
@@ -105,6 +110,8 @@ beforeEach(() => {
   vi.stubEnv("BUCKET_NAME", "fake-bucket");
   mocks.spreadsheet.sheetsById = { 7: mocks.sheet };
   mocks.spreadsheet.sheetsByTitle = { Data: mocks.sheet };
+  mocks.sheet.rowCount = 1000;
+  mocks.sheet.columnCount = 26;
   mocks.sheet.getCellsInRange.mockResolvedValue([["id", "name"]]);
   mocks.sheet.downloadAsCSV.mockResolvedValue(Buffer.from('id,name\r\n001,"Émile, Montréal"'));
   mocks.file.exists.mockResolvedValue([false]);
@@ -200,6 +207,7 @@ test("overwrites data with metadata, UTC timestamp and raw values by default", a
     lastUpdate: true,
   });
   expect(mocks.sheet.clear).toHaveBeenCalledOnce();
+  expect(mocks.sheet.resize).not.toHaveBeenCalled();
   expect(mocks.cells).toEqual({
     A1: { value: "Newsroom" },
     A2: { value: "Last update:" },
@@ -212,12 +220,64 @@ test("overwrites data with metadata, UTC timestamp and raw values by default", a
   );
 });
 
+test("grows a 26-column tab before overwriting it with 49 columns", async () => {
+  const headers = Array.from({ length: 49 }, (_, index) => `column_${index + 1}`);
+  const row = Object.fromEntries(headers.map((header) => [header, "value"]));
+
+  await pushToSheet([row], sheetUrl);
+
+  expect(mocks.sheet.resize).toHaveBeenCalledExactlyOnceWith({ rowCount: 1000, columnCount: 49 });
+  expect(mocks.sheet.resize).toHaveBeenCalledBefore(mocks.sheet.clear);
+  expect(mocks.sheet.clear).toHaveBeenCalledBefore(mocks.sheet.setHeaderRow);
+  expect(mocks.sheet.setHeaderRow).toHaveBeenCalledExactlyOnceWith(headers, 1);
+  expect(mocks.sheet.addRows).toHaveBeenCalledExactlyOnceWith([row], { raw: true });
+});
+
+test("grows a one-cell tab for metadata and the header row", async () => {
+  mocks.sheet.rowCount = 1;
+  mocks.sheet.columnCount = 1;
+
+  await pushToSheet([{ id: "001" }], sheetUrl, { prepend: "Newsroom", lastUpdate: true });
+
+  expect(mocks.sheet.resize).toHaveBeenCalledExactlyOnceWith({ rowCount: 3, columnCount: 2 });
+  expect(mocks.sheet.resize).toHaveBeenCalledBefore(mocks.sheet.clear);
+  expect(mocks.sheet.loadCells).toHaveBeenCalledExactlyOnceWith("A1:B2");
+  expect(mocks.sheet.setHeaderRow).toHaveBeenCalledExactlyOnceWith(["id"], 3);
+});
+
+test("uses one column for prepended text on a one-column tab", async () => {
+  mocks.sheet.rowCount = 1;
+  mocks.sheet.columnCount = 1;
+
+  await pushToSheet([{ id: "001" }], sheetUrl, { prepend: "" });
+
+  expect(mocks.sheet.resize).toHaveBeenCalledExactlyOnceWith({ rowCount: 2, columnCount: 1 });
+  expect(mocks.sheet.loadCells).toHaveBeenCalledExactlyOnceWith("A1:A1");
+  expect(mocks.cells.A1.value).toBe("");
+  expect(mocks.sheet.setHeaderRow).toHaveBeenCalledExactlyOnceWith(["id"], 2);
+});
+
+test("preserves the existing contents if resizing fails", async () => {
+  mocks.sheet.columnCount = 1;
+  mocks.sheet.resize.mockRejectedValueOnce(new Error("Grid size limit exceeded"));
+
+  await expect(pushToSheet([{ id: "001", name: "Alice" }], sheetUrl)).rejects.toThrow(
+    "Grid size limit exceeded",
+  );
+
+  expect(mocks.sheet.resize).toHaveBeenCalledExactlyOnceWith({ rowCount: 1000, columnCount: 2 });
+  expect(mocks.sheet.clear).not.toHaveBeenCalled();
+  expect(mocks.sheet.setHeaderRow).not.toHaveBeenCalled();
+  expect(mocks.sheet.addRows).not.toHaveBeenCalled();
+});
+
 test("appends below discovered headers without clearing and respects raw false", async () => {
   mocks.sheet.getCellsInRange.mockResolvedValue([["Newsroom"], ["id", "name"], ["001", "Alice"]]);
   await pushToSheet([{ id: "002", name: "Bob" }], sheetUrl, { mode: "append", raw: false });
   expect(mocks.sheet.getCellsInRange).toHaveBeenCalledWith("A1:Z100");
   expect(mocks.sheet.loadHeaderRow).toHaveBeenCalledWith(2);
   expect(mocks.sheet.clear).not.toHaveBeenCalled();
+  expect(mocks.sheet.resize).not.toHaveBeenCalled();
   expect(mocks.sheet.addRows).toHaveBeenCalledWith([{ id: "002", name: "Bob" }], { raw: false });
 });
 
@@ -250,8 +310,10 @@ test("selects titled tabs before gid and only creates absent tabs when requested
 });
 
 test("empty overwrite clears while empty append leaves rows unchanged", async () => {
-  await pushToSheet([], sheetUrl);
+  await pushToSheet([], sheetUrl, { prepend: "Newsroom", lastUpdate: true });
   expect(mocks.sheet.clear).toHaveBeenCalledOnce();
+  expect(mocks.sheet.resize).not.toHaveBeenCalled();
+  expect(mocks.sheet.loadCells).not.toHaveBeenCalled();
   expect(mocks.sheet.addRows).not.toHaveBeenCalled();
   await pushToSheet([], sheetUrl, { mode: "append" });
   expect(mocks.sheet.clear).toHaveBeenCalledOnce();
