@@ -1,5 +1,5 @@
-import { Storage } from "@google-cloud/storage";
 import process from "node:process";
+import openBucket from "./helpers/openBucket.ts";
 
 /**
  * Checks if a specified file exists within a Google Cloud Storage (GCS) bucket. This function provides a straightforward way to verify the presence of a file in your GCS infrastructure, which is useful for conditional operations, data validation, or status checks.
@@ -35,6 +35,7 @@ import process from "node:process";
  * @param options - Optional settings for configuring the GCS client.
  *   @param options.project - Your Google Cloud Project ID. If not provided, it defaults to the `BUCKET_PROJECT` environment variable.
  *   @param options.bucket - The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+ *   @param options.credentials A service-account JSON file path or the service-account email and private key.
  * @returns A Promise that resolves to `true` if the file exists in the bucket, and `false` otherwise.
  * @category Google
  */
@@ -43,6 +44,7 @@ export default async function inBucket(
   options: {
     project?: string;
     bucket?: string;
+    credentials?: { email: string; privateKey: string } | string;
   } = {},
 ): Promise<boolean> {
   const projectId = options.project ?? process.env.BUCKET_PROJECT;
@@ -54,8 +56,7 @@ export default async function inBucket(
     );
   }
 
-  const s = new Storage({ projectId });
-  const b = s.bucket(bucketName);
+  const b = await openBucket(projectId, bucketName, options.credentials);
   const file = b.file(destination);
   const [exists] = await file.exists();
   return exists;

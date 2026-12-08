@@ -8,7 +8,11 @@ import openSpreadsheet from "../openSpreadsheet.ts";
  */
 export default async function logToSheet(
   sheetUrl: string,
-  options: { apiEmail?: string; apiKey?: string } = {},
+  options: {
+    apiEmail?: string;
+    apiKey?: string;
+    credentials?: { email: string; privateKey: string } | string;
+  } = {},
 ) {
   const { spreadsheet, sheetId } = await openSpreadsheet(sheetUrl, options);
   if (sheetId === undefined) {

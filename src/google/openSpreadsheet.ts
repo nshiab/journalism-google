@@ -1,19 +1,19 @@
 import process from "node:process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 
 import { JWT } from "google-auth-library";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 import parseSheetUrl from "./helpers/parseSheetUrl.ts";
+import resolveCredentials from "./helpers/resolveCredentials.ts";
 
 /**
  * Opens a Google spreadsheet and returns its loaded representation. When the
  * URL identifies a specific tab with a `gid`, that ID is also returned as
  * `sheetId`; otherwise, `sheetId` is undefined.
  *
- * By default, authentication uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and
- * `GOOGLE_PRIVATE_KEY`. Alternatively, `GOOGLE_APPLICATION_CREDENTIALS` can
- * point to a service-account JSON file. Credentials passed through
- * `options.credentials` take precedence over both environment-based methods.
+ * `options.credentials` takes precedence over a service-account JSON file
+ * configured through `GOOGLE_APPLICATION_CREDENTIALS` and the
+ * `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` environment variables.
  * The service account must have access to the spreadsheet.
  *
  * To learn what you can do with the returned `spreadsheet`, refer to the
@@ -37,6 +37,12 @@ import parseSheetUrl from "./helpers/parseSheetUrl.ts";
  *   },
  * });
  * ```
+ * @example Open a spreadsheet using a service-account JSON file for this call.
+ * ```ts
+ * const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
+ *   credentials: "./sheets-service-account.json",
+ * });
+ * ```
  * @example Access the tab selected by a URL containing a gid.
  * ```ts
  * const { spreadsheet, sheetId } = await openSpreadsheet(sheetUrl);
@@ -48,7 +54,7 @@ import parseSheetUrl from "./helpers/parseSheetUrl.ts";
  * a specific tab.
  * @param options Controls authentication. The standard Google environment
  * variables are used when omitted.
- * @param options.credentials Explicit Google service-account credentials.
+ * @param options.credentials A service-account JSON file path or the service-account email and private key.
  * @param options.apiEmail Name of the environment variable containing the
  * service-account email. Defaults to `GOOGLE_SERVICE_ACCOUNT_EMAIL`.
  * @param options.apiKey Name of the environment variable containing the
@@ -59,7 +65,7 @@ import parseSheetUrl from "./helpers/parseSheetUrl.ts";
 export default async function openSpreadsheet(
   spreadsheetUrl: string,
   options: {
-    credentials?: { email: string; privateKey: string };
+    credentials?: { email: string; privateKey: string } | string;
     apiEmail?: string;
     apiKey?: string;
   } = {},
@@ -69,42 +75,21 @@ export default async function openSpreadsheet(
 }> {
   const { spreadsheetId, sheetId } = parseSheetUrl(spreadsheetUrl);
 
-  let email: string | undefined;
-  let privateKey: string | undefined;
-
-  if (options.credentials !== undefined) {
-    email = options.credentials.email;
-    privateKey = options.credentials.privateKey;
-  } else if (
-    process.env.GOOGLE_APPLICATION_CREDENTIALS !== undefined &&
-    process.env.GOOGLE_APPLICATION_CREDENTIALS !== "" &&
-    existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)
-  ) {
-    const credentials: unknown = JSON.parse(
-      readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, "utf-8"),
-    );
-    if (typeof credentials !== "object" || credentials === null) {
-      throw new Error("Google service account credentials must be an object.");
-    }
-    if ("client_email" in credentials && typeof credentials.client_email === "string") {
-      email = credentials.client_email;
-    }
-    if ("private_key" in credentials && typeof credentials.private_key === "string") {
-      privateKey = credentials.private_key;
-    }
-  } else {
-    const emailVariable = options.apiEmail ?? "GOOGLE_SERVICE_ACCOUNT_EMAIL";
-    const keyVariable = options.apiKey ?? "GOOGLE_PRIVATE_KEY";
-    email = process.env[emailVariable];
-    privateKey = process.env[keyVariable];
+  let credentials:
+    | string
+    | { email: string | undefined; privateKey: string | undefined }
+    | undefined = options.credentials;
+  if (credentials === undefined) {
+    const defaultFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    credentials =
+      defaultFile && existsSync(defaultFile)
+        ? defaultFile
+        : {
+            email: process.env[options.apiEmail ?? "GOOGLE_SERVICE_ACCOUNT_EMAIL"],
+            privateKey: process.env[options.apiKey ?? "GOOGLE_PRIVATE_KEY"],
+          };
   }
-
-  if (email === undefined || email === "") {
-    throw new Error("Google service account email is undefined or empty.");
-  }
-  if (privateKey === undefined || privateKey === "") {
-    throw new Error("Google service account private key is undefined or empty.");
-  }
+  const { email, privateKey } = await resolveCredentials(credentials);
 
   const jwt = new JWT({
     email,
