@@ -39,7 +39,7 @@
     "major": "npm version major"
   },
   "dependencies": {
-    "@google-cloud/storage": "^8.4.0",
+    "@google-cloud/storage": "^9.0.0",
     "google-auth-library": "^11.2.0",
     "google-spreadsheet": "^5.3.0"
   },
