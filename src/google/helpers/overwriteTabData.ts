@@ -23,31 +23,40 @@ export default async function overwriteTabData(
     raw?: boolean;
   },
 ): Promise<void> {
-  const headers = data.length === 0 ? [] : Object.keys(data[0]);
-  if (data.length > 0 && headers.length === 0) {
+  if (data.length === 0) {
+    await sheet.clear();
+    return;
+  }
+
+  const headers = Object.keys(data[0]);
+  if (headers.length === 0) {
     throw new Error("Data rows must contain at least one column.");
   }
 
-  await sheet.clear();
-  if (data.length === 0) return;
+  const { prepend, lastUpdate } = options;
+  const hasPrepend = typeof prepend === "string";
+  const metadataRows = Number(hasPrepend) + Number(Boolean(lastUpdate));
+  const headerRow = metadataRows + 1;
+  const rowCount = Math.max(sheet.rowCount, headerRow);
+  const columnCount = Math.max(sheet.columnCount, headers.length, lastUpdate ? 2 : 1);
 
-  let headerRow = 1;
-  if (typeof options.prepend === "string" || options.lastUpdate) {
-    await sheet.loadCells("A1:B2");
+  if (rowCount > sheet.rowCount || columnCount > sheet.columnCount) {
+    await sheet.resize({ rowCount, columnCount });
   }
-  if (typeof options.prepend === "string") {
-    sheet.getCellByA1(`A${headerRow}`).value = options.prepend;
-    headerRow += 1;
-  }
-  if (options.lastUpdate) {
-    sheet.getCellByA1(`A${headerRow}`).value = "Last update:";
-    sheet.getCellByA1(`B${headerRow}`).value =
-      typeof options.lastUpdate === "string"
-        ? formatLastUpdate(new Date(), options.lastUpdate)
-        : formatLastUpdate(new Date());
-    headerRow += 1;
-  }
-  if (typeof options.prepend === "string" || options.lastUpdate) {
+
+  await sheet.clear();
+  if (metadataRows > 0) {
+    await sheet.loadCells(`A1:${lastUpdate ? "B" : "A"}${metadataRows}`);
+    if (hasPrepend) {
+      sheet.getCellByA1("A1").value = prepend;
+    }
+    if (lastUpdate) {
+      sheet.getCellByA1(`A${metadataRows}`).value = "Last update:";
+      sheet.getCellByA1(`B${metadataRows}`).value =
+        typeof lastUpdate === "string"
+          ? formatLastUpdate(new Date(), lastUpdate)
+          : formatLastUpdate(new Date());
+    }
     await sheet.saveUpdatedCells();
   }
 

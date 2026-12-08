@@ -8,10 +8,12 @@
 
 > **pushToSheet**(`data`, `sheetUrl`, `options?`): `Promise`\<`void`\>
 
-Defined in: [pushToSheet.ts:67](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/pushToSheet.ts#L67)
+Defined in: [pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/pushToSheet.ts#L69)
 
 Writes data to a Google Sheets tab, either replacing its contents or
 appending rows. The tab can be selected by the URL's `gid` or by title.
+In overwrite mode, the tab expands as needed for headers and metadata
+before its contents are cleared.
 If a titled tab does not exist, creation must be explicitly enabled with
 `create: true`. In append mode, column headers are detected automatically
 within the first 100 rows of the tab.
