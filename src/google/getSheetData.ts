@@ -4,7 +4,8 @@ import parseCsv from "./helpers/parseCsv.ts";
 /**
  * Retrieves data from a Google Sheet.
  *
- * By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+ * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts
@@ -56,6 +57,7 @@ import parseCsv from "./helpers/parseCsv.ts";
  *   @param options.csv - If `true`, the function will return the raw data as a CSV string. If `false` or omitted, it will return an array of objects, where each object represents a row and keys correspond to column headers. Defaults to `false`.
  *   @param options.apiEmail - Name of the environment variable containing the service-account email. Defaults to `GOOGLE_SERVICE_ACCOUNT_EMAIL`.
  *   @param options.apiKey - Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+ *   @param options.credentials - A service-account JSON file path or the service-account email and private key.
  * @returns A Promise that resolves to either an array of objects (`Record<string, string>[]`) if `options.csv` is `false`, or a CSV string (`string`) if `options.csv` is `true`.
  * @category Google
  */
@@ -66,13 +68,15 @@ export default function getSheetData(
     skip?: number;
     apiEmail?: string;
     apiKey?: string;
+    credentials?: { email: string; privateKey: string } | string;
   },
 ): Promise<string>;
 
 /**
  * Retrieves data from a Google Sheet.
  *
- * By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+ * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts
@@ -124,6 +128,7 @@ export default function getSheetData(
  *   @param options.csv - If `true`, the function will return the raw data as a CSV string. If `false` or omitted, it will return an array of objects, where each object represents a row and keys correspond to column headers. Defaults to `false`.
  *   @param options.apiEmail - Name of the environment variable containing the service-account email. Defaults to `GOOGLE_SERVICE_ACCOUNT_EMAIL`.
  *   @param options.apiKey - Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+ *   @param options.credentials - A service-account JSON file path or the service-account email and private key.
  * @returns A Promise that resolves to either an array of objects (`Record<string, string>[]`) if `options.csv` is `false`, or a CSV string (`string`) if `options.csv` is `true`.
  * @category Google
  */
@@ -134,13 +139,15 @@ export default function getSheetData(
     skip?: number;
     apiEmail?: string;
     apiKey?: string;
+    credentials?: { email: string; privateKey: string } | string;
   },
 ): Promise<Record<string, string>[]>;
 
 /**
  * Retrieves data from a Google Sheet.
  *
- * By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+ * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts
@@ -192,6 +199,7 @@ export default function getSheetData(
  *   @param options.csv - If `true`, the function will return the raw data as a CSV string. If `false` or omitted, it will return an array of objects, where each object represents a row and keys correspond to column headers. Defaults to `false`.
  *   @param options.apiEmail - Name of the environment variable containing the service-account email. Defaults to `GOOGLE_SERVICE_ACCOUNT_EMAIL`.
  *   @param options.apiKey - Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+ *   @param options.credentials - A service-account JSON file path or the service-account email and private key.
  * @returns A Promise that resolves to either an array of objects (`Record<string, string>[]`) if `options.csv` is `false`, or a CSV string (`string`) if `options.csv` is `true`.
  * @category Google
  */
@@ -202,6 +210,7 @@ export default async function getSheetData(
     skip?: number;
     apiEmail?: string;
     apiKey?: string;
+    credentials?: { email: string; privateKey: string } | string;
   } = {},
 ): Promise<Record<string, string>[] | string> {
   const sheet = await logToSheet(sheetUrl, options);

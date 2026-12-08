@@ -1,5 +1,5 @@
-import { Storage } from "@google-cloud/storage";
 import process from "node:process";
+import openBucket from "./helpers/openBucket.ts";
 
 /**
  * Deletes a specified file from a Google Cloud Storage (GCS) bucket.
@@ -32,6 +32,7 @@ import process from "node:process";
  * @param options Optional configuration for the deletion operation.
  * @param options.project The Google Cloud project ID. If not provided, it defaults to the `BUCKET_PROJECT` environment variable.
  * @param options.bucket The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+ * @param options.credentials A service-account JSON file path or the service-account email and private key.
  * @param options.try If `true`, the function will not throw an error if the file to be deleted does not exist. Defaults to `false`.
  * @category Google
  */
@@ -40,6 +41,7 @@ export default async function deleteFromBucket(
   options: {
     project?: string;
     bucket?: string;
+    credentials?: { email: string; privateKey: string } | string;
     try?: boolean;
   } = {},
 ): Promise<void> {
@@ -52,8 +54,7 @@ export default async function deleteFromBucket(
     );
   }
 
-  const s = new Storage({ projectId });
-  const b = s.bucket(bucketName);
+  const b = await openBucket(projectId, bucketName, options.credentials);
   const file = b.file(destination);
 
   if (options.try) {

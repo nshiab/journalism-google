@@ -1,6 +1,6 @@
-import { Storage } from "@google-cloud/storage";
 import process from "node:process";
 import { existsSync } from "node:fs";
+import openBucket from "./helpers/openBucket.ts";
 
 /**
  * Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
@@ -42,6 +42,7 @@ import { existsSync } from "node:fs";
  * @param options Optional configuration for the download operation.
  * @param options.project The Google Cloud project ID. If not provided, it defaults to the `BUCKET_PROJECT` environment variable.
  * @param options.bucket The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+ * @param options.credentials A service-account JSON file path or the service-account email and private key.
  * @param options.overwrite If `true`, an existing local file at the `destination` path will be overwritten. Cannot be used with `skip`. Defaults to `false`.
  * @param options.skip If `true`, the download will be skipped if a local file already exists at the `destination` path. Cannot be used with `overwrite`. Defaults to `false`.
  * @category Google
@@ -52,6 +53,7 @@ export default async function downloadFromBucket(
   options: {
     project?: string;
     bucket?: string;
+    credentials?: { email: string; privateKey: string } | string;
     overwrite?: boolean;
     skip?: boolean;
   } = {},
@@ -84,8 +86,7 @@ export default async function downloadFromBucket(
     }
   }
 
-  const s = new Storage({ projectId });
-  const b = s.bucket(bucketName);
+  const b = await openBucket(projectId, bucketName, options.credentials);
   const file = b.file(source);
 
   await file.download({ destination });

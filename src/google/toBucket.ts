@@ -1,6 +1,6 @@
-import { Storage } from "@google-cloud/storage";
 import process from "node:process";
 import { existsSync } from "node:fs";
+import openBucket from "./helpers/openBucket.ts";
 
 function isPreconditionFailure(error: unknown): boolean {
   // Resumable uploads can report the HTTP status as `status` or `code`.
@@ -70,6 +70,7 @@ function isPreconditionFailure(error: unknown): boolean {
  * @param options - Optional settings to customize the upload behavior.
  *   @param options.project - Your Google Cloud Project ID. If not provided, it defaults to the `BUCKET_PROJECT` environment variable.
  *   @param options.bucket - The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+ *   @param options.credentials A service-account JSON file path or the service-account email and private key.
  *   @param options.metadata - An object containing custom metadata to be associated with the uploaded file (e.g., `contentType`, `cacheControl`). This is passed directly to the GCS upload options.
  *   @param options.overwrite - If `true`, an existing file at the `destination` path in the bucket will be overwritten. Cannot be used with `skip: true`. Defaults to `false`.
  *   @param options.skip - If `true`, the upload will be skipped if a file with the same `destination` path already exists in the bucket. If the local file does not exist but the remote file does, the URI of the remote file will be returned without an error. Cannot be used with `overwrite: true`. Defaults to `false`.
@@ -82,6 +83,7 @@ export default async function toBucket(
   options: {
     project?: string;
     bucket?: string;
+    credentials?: { email: string; privateKey: string } | string;
     metadata?: { [key: string]: unknown };
     overwrite?: boolean;
     skip?: boolean;
@@ -102,7 +104,7 @@ export default async function toBucket(
     );
   }
 
-  const bucket = new Storage({ projectId }).bucket(bucketName);
+  const bucket = await openBucket(projectId, bucketName, options.credentials);
   const uri = `gs://${bucketName}/${destination}`;
 
   if (options.skip) {

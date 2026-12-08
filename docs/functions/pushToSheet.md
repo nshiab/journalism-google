@@ -55,19 +55,11 @@ defaults to `false`.
 
 #### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
+A service-account JSON file path or the service-account email and private key.
 These values override `GOOGLE_APPLICATION_CREDENTIALS`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and `GOOGLE_PRIVATE_KEY`.
-
-#### credentials.email
-
-`string`
-
-#### credentials.privateKey
-
-`string`
 
 #### lastUpdate?
 

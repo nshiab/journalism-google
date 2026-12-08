@@ -60,7 +60,7 @@ for development commands.
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [deleteFromBucket.ts:38](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/deleteFromBucket.ts#L38)
+Defined in: [deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/deleteFromBucket.ts#L39)
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
@@ -85,6 +85,12 @@ Optional configuration for the deletion operation.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### project?
 
@@ -130,7 +136,7 @@ await deleteFromBucket("reports/2023-summary.pdf", {
 
 > **downloadFromBucket**(`source`, `destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [downloadFromBucket.ts:49](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/downloadFromBucket.ts#L49)
+Defined in: [downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/downloadFromBucket.ts#L50)
 
 Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
 
@@ -161,6 +167,12 @@ Optional configuration for the download operation.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### overwrite?
 
@@ -220,7 +232,7 @@ await downloadFromBucket("configs/app-settings.json", "./local-configs/settings.
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: [filesInBucket.ts:47](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/filesInBucket.ts#L47)
+Defined in: [filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 
@@ -237,6 +249,12 @@ Optional configuration for listing files.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### folder?
 
@@ -300,7 +318,8 @@ console.log("Files from specific bucket:", specificBucketFiles);
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 #### Examples
 
@@ -384,15 +403,22 @@ Name of the environment variable containing the service-account email. Defaults 
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
 
+#### Param
+
+**options.credentials**
+
+A service-account JSON file path or the service-account email and private key.
+
 #### Call Signature
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [getSheetData.ts:62](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L62)
+Defined in: [getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
@@ -417,6 +443,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### csv
 
@@ -486,11 +518,12 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [getSheetData.ts:130](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L130)
+Defined in: [getSheetData.ts:135](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L135)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
@@ -515,6 +548,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### csv?
 
@@ -586,7 +625,7 @@ console.log(dataWithCustomCredentials);
 
 > **inBucket**(`destination`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [inBucket.ts:41](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/inBucket.ts#L41)
+Defined in: [inBucket.ts:42](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/inBucket.ts#L42)
 
 Checks if a specified file exists within a Google Cloud Storage (GCS) bucket. This function provides a straightforward way to verify the presence of a file in your GCS infrastructure, which is useful for conditional operations, data validation, or status checks.
 
@@ -609,6 +648,12 @@ Optional settings for configuring the GCS client.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### project?
 
@@ -655,16 +700,15 @@ if (existsInSpecificBucket) {
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: [openSpreadsheet.ts:59](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/openSpreadsheet.ts#L59)
+Defined in: [openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as
 `sheetId`; otherwise, `sheetId` is undefined.
 
-By default, authentication uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and
-`GOOGLE_PRIVATE_KEY`. Alternatively, `GOOGLE_APPLICATION_CREDENTIALS` can
-point to a service-account JSON file. Credentials passed through
-`options.credentials` take precedence over both environment-based methods.
+`options.credentials` takes precedence over a service-account JSON file
+configured through `GOOGLE_APPLICATION_CREDENTIALS` and the
+`GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` environment variables.
 The service account must have access to the spreadsheet.
 
 To learn what you can do with the returned `spreadsheet`, refer to the
@@ -701,17 +745,9 @@ service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
 
 ###### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
-
-###### credentials.email
-
-`string`
-
-###### credentials.privateKey
-
-`string`
+A service-account JSON file path or the service-account email and private key.
 
 #### Returns
 
@@ -739,6 +775,14 @@ const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
     email: "service-account@project.iam.gserviceaccount.com",
     privateKey: "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
   },
+});
+```
+
+**Open a spreadsheet using a service-account JSON file for this call.**
+
+```ts
+const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
+  credentials: "./sheets-service-account.json",
 });
 ```
 
@@ -804,19 +848,11 @@ defaults to `false`.
 
 ###### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
+A service-account JSON file path or the service-account email and private key.
 These values override `GOOGLE_APPLICATION_CREDENTIALS`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and `GOOGLE_PRIVATE_KEY`.
-
-###### credentials.email
-
-`string`
-
-###### credentials.privateKey
-
-`string`
 
 ###### lastUpdate?
 
@@ -895,7 +931,7 @@ await pushToSheet(data, sheetUrl, {
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: [toBucket.ts:79](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/toBucket.ts#L79)
+Defined in: [toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/toBucket.ts#L80)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 
@@ -926,6 +962,12 @@ Optional settings to customize the upload behavior.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### metadata?
 

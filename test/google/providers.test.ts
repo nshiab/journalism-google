@@ -163,6 +163,56 @@ test("prefers a credentials file and supports custom environment variable names"
   );
 });
 
+test("reads Sheets with different per-call credentials in both CSV and row modes", async () => {
+  const credentials = join(directory, "reader.json");
+  writeFileSync(
+    credentials,
+    JSON.stringify({ client_email: "reader@example.test", private_key: "reader-key" }),
+  );
+  const defaultPath = join(directory, "default.json");
+  vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", defaultPath);
+
+  const [csv, rows] = await Promise.all([
+    getSheetData(sheetUrl, { csv: true, credentials }),
+    getSheetData(sheetUrl, {
+      credentials: { email: "other-reader@example.test", privateKey: "other-reader-key" },
+    }),
+  ]);
+
+  expect(csv).toBe('id,name\r\n001,"Émile, Montréal"');
+  expect(rows).toEqual([{ id: "001", name: "Émile, Montréal" }]);
+  expect(mocks.auth).toHaveBeenCalledTimes(2);
+  expect(mocks.auth).toHaveBeenCalledWith(
+    expect.objectContaining({ email: "reader@example.test", key: "reader-key" }),
+  );
+  expect(mocks.auth).toHaveBeenCalledWith(
+    expect.objectContaining({ email: "other-reader@example.test", key: "other-reader-key" }),
+  );
+  expect(process.env.GOOGLE_APPLICATION_CREDENTIALS).toBe(defaultPath);
+});
+
+test("writes Sheets with a credential file that overrides the environment file", async () => {
+  const defaultPath = join(directory, "default.json");
+  writeFileSync(
+    defaultPath,
+    JSON.stringify({ client_email: "default@example.test", private_key: "default-key" }),
+  );
+  vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", defaultPath);
+  const credentials = join(directory, "writer.json");
+  writeFileSync(
+    credentials,
+    JSON.stringify({ client_email: "writer@example.test", private_key: "writer-key" }),
+  );
+
+  await pushToSheet([{ id: "001" }], sheetUrl, { credentials });
+
+  expect(mocks.auth).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ email: "writer@example.test", key: "writer-key" }),
+  );
+  expect(mocks.sheet.clear).toHaveBeenCalledOnce();
+  expect(process.env.GOOGLE_APPLICATION_CREDENTIALS).toBe(defaultPath);
+});
+
 test.each([
   null,
   [],
@@ -174,6 +224,22 @@ test.each([
   vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", path);
   await expect(openSpreadsheet(sheetUrl)).rejects.toThrow();
   expect(mocks.spreadsheet.loadInfo).not.toHaveBeenCalled();
+});
+
+test("rejects invalid explicit credentials with messages that omit credential contents", async () => {
+  const invalidFile = join(directory, "invalid.json");
+  writeFileSync(invalidFile, '{"private_key":"private-data"');
+  await expect(openSpreadsheet(sheetUrl, { credentials: invalidFile })).rejects.toThrow(
+    /^Google service account credentials file contains invalid JSON\.$/,
+  );
+  await expect(
+    inBucket("a.json", { credentials: join(directory, "missing.json") }),
+  ).rejects.toThrow(/^Could not read the Google service account credentials file\.$/);
+  await expect(
+    filesInBucket({ credentials: { email: "account@example.test", privateKey: "" } }),
+  ).rejects.toThrow("Google service account private key is undefined or empty.");
+  expect(mocks.auth).not.toHaveBeenCalled();
+  expect(mocks.storage).not.toHaveBeenCalled();
 });
 
 test("propagates authentication and spreadsheet loading failures", async () => {
@@ -423,6 +489,64 @@ test("lists all provider pages and constructs storage URIs", async () => {
     "gs://fake-bucket/data/b.json",
   ]);
   expect(mocks.bucket.getFiles).toHaveBeenLastCalledWith({ prefix: undefined, autoPaginate: true });
+});
+
+test.each(["inline", "file", "default"])(
+  "passes %s credentials through every bucket operation",
+  async (mode) => {
+    const email = "bucket@example.test";
+    const privateKey = "bucket-key";
+    const path = join(directory, "bucket.json");
+    writeFileSync(path, JSON.stringify({ client_email: email, private_key: privateKey }));
+    const credentials =
+      mode === "inline" ? { email, privateKey } : mode === "file" ? path : undefined;
+    const options = { project: "bucket-project", bucket: "bucket-name", credentials };
+    const expected =
+      mode === "default"
+        ? { projectId: "bucket-project" }
+        : {
+            projectId: "bucket-project",
+            credentials: { client_email: email, private_key: privateKey },
+          };
+
+    await toBucket(localFile, "a.json", options);
+    await downloadFromBucket("a.json", join(directory, "download.json"), options);
+    await filesInBucket(options);
+    await inBucket("a.json", options);
+    await deleteFromBucket("a.json", options);
+
+    expect(mocks.storage.mock.calls).toEqual(Array.from({ length: 5 }, () => [expected]));
+    expect(mocks.getBucket.mock.calls).toEqual(Array.from({ length: 5 }, () => ["bucket-name"]));
+  },
+);
+
+test("uses different credentials for concurrent bucket calls without replacing the default", async () => {
+  const path = join(directory, "bucket.json");
+  writeFileSync(
+    path,
+    JSON.stringify({ client_email: "file-account@example.test", private_key: "file-key" }),
+  );
+  const defaultPath = join(directory, "default.json");
+  vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", defaultPath);
+
+  await Promise.all([
+    inBucket("a.json", { project: "first-project", credentials: path }),
+    filesInBucket({
+      project: "second-project",
+      credentials: { email: "inline-account@example.test", privateKey: "inline-key" },
+    }),
+  ]);
+
+  expect(mocks.storage).toHaveBeenCalledTimes(2);
+  expect(mocks.storage).toHaveBeenCalledWith({
+    projectId: "first-project",
+    credentials: { client_email: "file-account@example.test", private_key: "file-key" },
+  });
+  expect(mocks.storage).toHaveBeenCalledWith({
+    projectId: "second-project",
+    credentials: { client_email: "inline-account@example.test", private_key: "inline-key" },
+  });
+  expect(process.env.GOOGLE_APPLICATION_CREDENTIALS).toBe(defaultPath);
 });
 
 test("reads remote existence and only suppresses missing-object deletion errors", async () => {

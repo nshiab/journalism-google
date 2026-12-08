@@ -60,7 +60,7 @@ import overwriteTabData from "./helpers/overwriteTabData.ts";
  * the specified Canadian time zone. Available only in overwrite mode.
  * @param options.raw Writes values without Google Sheets interpretation.
  * Defaults to `true`.
- * @param options.credentials Explicit Google service-account credentials.
+ * @param options.credentials A service-account JSON file path or the service-account email and private key.
  * These values override `GOOGLE_APPLICATION_CREDENTIALS`,
  * `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and `GOOGLE_PRIVATE_KEY`.
  * @returns A promise that resolves when the data has been written.
@@ -87,10 +87,7 @@ export default async function pushToSheet(
       | "Canada/Saskatchewan"
       | "Canada/Yukon";
     raw?: boolean;
-    credentials?: {
-      email: string;
-      privateKey: string;
-    };
+    credentials?: { email: string; privateKey: string } | string;
   } = {},
 ): Promise<void> {
   const mode = options.mode ?? "overwrite";
