@@ -5,6 +5,7 @@ import parseCsv from "./helpers/parseCsv.ts";
  * Retrieves data from a Google Sheet.
  *
  * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts
@@ -75,6 +76,7 @@ export default function getSheetData(
  * Retrieves data from a Google Sheet.
  *
  * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts
@@ -145,6 +147,7 @@ export default function getSheetData(
  * Retrieves data from a Google Sheet.
  *
  * Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+ * See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
  *
  * @example
  * ```ts

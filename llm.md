@@ -319,6 +319,7 @@ console.log("Files from specific bucket:", specificBucketFiles);
 Retrieves data from a Google Sheet.
 
 Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 #### Examples
 
@@ -412,11 +413,12 @@ A service-account JSON file path or the service-account email and private key.
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [getSheetData.ts:63](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L63)
+Defined in: [getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
 Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
@@ -516,11 +518,12 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [getSheetData.ts:133](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L133)
+Defined in: [getSheetData.ts:135](https://github.com/nshiab/journalism-google/blob/v2.0.3/src/google/getSheetData.ts#L135)
 
 Retrieves data from a Google Sheet.
 
 Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
