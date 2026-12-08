@@ -326,7 +326,7 @@ test("clears a sheet", async () => {
   expect(mocks.sheet.clear).toHaveBeenCalledOnce();
 });
 
-test("passes project, bucket, upload path and metadata to storage", async () => {
+test("creates an object directly with project, bucket, upload path and metadata", async () => {
   const metadata = { contentType: "application/json", metadata: { label: "Émile" } };
   expect(
     await toBucket(localFile, "reports/a.json", {
@@ -337,6 +337,7 @@ test("passes project, bucket, upload path and metadata to storage", async () => 
   ).toBe("gs://custom-bucket/reports/a.json");
   expect(mocks.storage).toHaveBeenCalledWith({ projectId: "custom-project" });
   expect(mocks.getBucket).toHaveBeenCalledWith("custom-bucket");
+  expect(mocks.file.exists).not.toHaveBeenCalled();
   expect(mocks.bucket.upload).toHaveBeenCalledWith(localFile, {
     destination: "reports/a.json",
     metadata,
@@ -344,9 +345,8 @@ test("passes project, bucket, upload path and metadata to storage", async () => 
   });
 });
 
-test("protects existing remote files and implements overwrite and skip", async () => {
+test("checks whether the destination exists before attempting a skip-mode upload", async () => {
   mocks.file.exists.mockResolvedValue([true]);
-  await expect(toBucket(localFile, "a.json")).rejects.toThrow("already exists");
   expect(await toBucket(join(directory, "missing"), "a.json", { skip: true })).toBe(
     "gs://fake-bucket/a.json",
   );
@@ -383,6 +383,7 @@ test.each([{ status: 412 }, { code: 412 }])(
     const conflict = Object.assign(new Error("Precondition failed"), details);
     mocks.bucket.upload.mockRejectedValueOnce(conflict);
     await expect(toBucket(localFile, "a.json")).rejects.toThrow("already exists");
+    expect(mocks.file.exists).not.toHaveBeenCalled();
 
     mocks.bucket.upload.mockRejectedValueOnce(conflict);
     await expect(toBucket(localFile, "a.json", { skip: true })).resolves.toBe(

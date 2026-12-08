@@ -104,15 +104,11 @@ export default async function toBucket(
 
   const bucket = new Storage({ projectId }).bucket(bucketName);
   const uri = `gs://${bucketName}/${destination}`;
-  const alreadyExists = `File '${destination}' already exists in bucket '${bucketName}'. Set overwrite: true to replace it or skip: true to skip upload.`;
 
-  if (!options.overwrite) {
+  if (options.skip) {
     const [exists] = await bucket.file(destination).exists();
-    if (exists) {
-      if (options.skip) return uri;
-      throw new Error(alreadyExists);
-    }
-    if (options.skip && !existsSync(file)) {
+    if (exists) return uri;
+    if (!existsSync(file)) {
       throw new Error(`Local file '${file}' does not exist. Cannot upload to bucket.`);
     }
   }
@@ -125,7 +121,12 @@ export default async function toBucket(
     });
   } catch (error) {
     if (options.overwrite || !isPreconditionFailure(error)) throw error;
-    if (!options.skip) throw new Error(alreadyExists, { cause: error });
+    if (!options.skip) {
+      throw new Error(
+        `File '${destination}' already exists in bucket '${bucketName}'. Set overwrite: true to replace it or skip: true to skip upload.`,
+        { cause: error },
+      );
+    }
   }
 
   return uri;
