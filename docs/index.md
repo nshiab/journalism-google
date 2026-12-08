@@ -1,4 +1,4 @@
-**Journalism Google v2.0.4**
+**Journalism Google v2.0.5**
 
 ***
 
