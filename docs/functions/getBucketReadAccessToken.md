@@ -1,4 +1,4 @@
-[**Journalism Google v2.0.5**](../index.md)
+[**Journalism Google v2.0.6**](../index.md)
 
 ***
 
@@ -8,7 +8,7 @@
 
 > **getBucketReadAccessToken**(`options?`): `Promise`\<`string`\>
 
-Defined in: getBucketReadAccessToken.ts:30
+Defined in: [getBucketReadAccessToken.ts:30](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getBucketReadAccessToken.ts#L30)
 
 Gets an OAuth bearer token for a client that reads from Google Cloud Storage.
 The helper requests the Cloud Storage read-only scope. Application Default

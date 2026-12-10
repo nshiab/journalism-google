@@ -1,4 +1,4 @@
-[**Journalism Google v2.0.5**](../index.md)
+[**Journalism Google v2.0.6**](../index.md)
 
 ***
 
@@ -8,7 +8,7 @@
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: filesInBucket.ts:48
+Defined in: [filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 

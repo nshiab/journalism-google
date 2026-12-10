@@ -1,4 +1,4 @@
-**Journalism Google v2.0.5**
+**Journalism Google v2.0.6**
 
 ***
 
@@ -60,7 +60,7 @@ for development commands.
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: deleteFromBucket.ts:39
+Defined in: [deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/deleteFromBucket.ts#L39)
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
@@ -136,7 +136,7 @@ await deleteFromBucket("reports/2023-summary.pdf", {
 
 > **downloadFromBucket**(`source`, `destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: downloadFromBucket.ts:50
+Defined in: [downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/downloadFromBucket.ts#L50)
 
 Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
 
@@ -232,7 +232,7 @@ await downloadFromBucket("configs/app-settings.json", "./local-configs/settings.
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: filesInBucket.ts:48
+Defined in: [filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 
@@ -318,7 +318,7 @@ console.log("Files from specific bucket:", specificBucketFiles);
 
 > **getBucketReadAccessToken**(`options?`): `Promise`\<`string`\>
 
-Defined in: getBucketReadAccessToken.ts:30
+Defined in: [getBucketReadAccessToken.ts:30](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getBucketReadAccessToken.ts#L30)
 
 Gets an OAuth bearer token for a client that reads from Google Cloud Storage.
 The helper requests the Cloud Storage read-only scope. Application Default
@@ -463,7 +463,7 @@ A service-account JSON file path or the service-account email and private key.
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: getSheetData.ts:64
+Defined in: [getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
@@ -568,7 +568,7 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: getSheetData.ts:135
+Defined in: [getSheetData.ts:135](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L135)
 
 Retrieves data from a Google Sheet.
 
@@ -675,7 +675,7 @@ console.log(dataWithCustomCredentials);
 
 > **inBucket**(`destination`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: inBucket.ts:42
+Defined in: [inBucket.ts:42](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/inBucket.ts#L42)
 
 Checks if a specified file exists within a Google Cloud Storage (GCS) bucket. This function provides a straightforward way to verify the presence of a file in your GCS infrastructure, which is useful for conditional operations, data validation, or status checks.
 
@@ -750,7 +750,7 @@ if (existsInSpecificBucket) {
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: openSpreadsheet.ts:65
+Defined in: [openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as
@@ -851,7 +851,7 @@ const sheet = sheetId === undefined
 
 > **pushToSheet**(`data`, `sheetUrl`, `options?`): `Promise`\<`void`\>
 
-Defined in: pushToSheet.ts:69
+Defined in: [pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/pushToSheet.ts#L69)
 
 Writes data to a Google Sheets tab, either replacing its contents or
 appending rows. The tab can be selected by the URL's `gid` or by title.
@@ -981,7 +981,7 @@ await pushToSheet(data, sheetUrl, {
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: toBucket.ts:80
+Defined in: [toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/toBucket.ts#L80)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 

@@ -1,8 +1,8 @@
-[**Journalism Google v2.0.5**](index.md)
+[**Journalism Google v2.0.6**](index.md)
 
 ***
 
-# Journalism Google v2.0.5
+# Journalism Google v2.0.6
 
 ## Google
 

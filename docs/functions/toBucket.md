@@ -1,4 +1,4 @@
-[**Journalism Google v2.0.5**](../index.md)
+[**Journalism Google v2.0.6**](../index.md)
 
 ***
 
@@ -8,7 +8,7 @@
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: toBucket.ts:80
+Defined in: [toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/toBucket.ts#L80)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 

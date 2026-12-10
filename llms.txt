@@ -1,16 +1,16 @@
-# Journalism Google v2.0.5
+# Journalism Google v2.0.6
 
 > Useful TypeScript functions for journalism projects. This library focuses on accessing Google services.
 
-- [README](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/README.md): Installation, examples and usage.
+- [README](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/README.md): Installation, examples and usage.
 
 ## API
-- [deleteFromBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/deleteFromBucket.md): deleteFromBucket function
-- [downloadFromBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/downloadFromBucket.md): downloadFromBucket function
-- [filesInBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/filesInBucket.md): filesInBucket function
-- [getBucketReadAccessToken](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/getBucketReadAccessToken.md): getBucketReadAccessToken function
-- [getSheetData](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/getSheetData.md): getSheetData function
-- [inBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/inBucket.md): inBucket function
-- [openSpreadsheet](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/openSpreadsheet.md): openSpreadsheet function
-- [pushToSheet](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/pushToSheet.md): pushToSheet function
-- [toBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.5/docs/functions/toBucket.md): toBucket function
+- [deleteFromBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/deleteFromBucket.md): deleteFromBucket function
+- [downloadFromBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/downloadFromBucket.md): downloadFromBucket function
+- [filesInBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/filesInBucket.md): filesInBucket function
+- [getBucketReadAccessToken](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/getBucketReadAccessToken.md): getBucketReadAccessToken function
+- [getSheetData](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/getSheetData.md): getSheetData function
+- [inBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/inBucket.md): inBucket function
+- [openSpreadsheet](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/openSpreadsheet.md): openSpreadsheet function
+- [pushToSheet](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/pushToSheet.md): pushToSheet function
+- [toBucket](https://raw.githubusercontent.com/nshiab/journalism-google/v2.0.6/docs/functions/toBucket.md): toBucket function
