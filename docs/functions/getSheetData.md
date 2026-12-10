@@ -103,7 +103,7 @@ A service-account JSON file path or the service-account email and private key.
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
+Defined in: getSheetData.ts:64
 
 Retrieves data from a Google Sheet.
 
@@ -208,7 +208,7 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [getSheetData.ts:135](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L135)
+Defined in: getSheetData.ts:135
 
 Retrieves data from a Google Sheet.
 

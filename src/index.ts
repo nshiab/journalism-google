@@ -20,6 +20,7 @@ import deleteFromBucket from "./google/deleteFromBucket.ts";
 import inBucket from "./google/inBucket.ts";
 import downloadFromBucket from "./google/downloadFromBucket.ts";
 import filesInBucket from "./google/filesInBucket.ts";
+import getBucketReadAccessToken from "./google/getBucketReadAccessToken.ts";
 import pushToSheet from "./google/pushToSheet.ts";
 import openSpreadsheet from "./google/openSpreadsheet.ts";
 
@@ -27,6 +28,7 @@ export {
   deleteFromBucket,
   downloadFromBucket,
   filesInBucket,
+  getBucketReadAccessToken,
   getSheetData,
   inBucket,
   openSpreadsheet,

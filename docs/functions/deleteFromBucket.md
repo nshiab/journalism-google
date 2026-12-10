@@ -8,7 +8,7 @@
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/deleteFromBucket.ts#L39)
+Defined in: deleteFromBucket.ts:39
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
